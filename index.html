@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}{{ current_sport.name }}首页 - 体育管理系统{% endblock %}
+
+{% block content %}
+    <!-- 新增卡片图片样式（仅加这部分，不改动原有结构） -->
+    <style>
+        /* 4个数据卡片背景图片样式 */
+        .card-bg-player {
+            background: url('/images/card_player.jpg') no-repeat center center;
+            background-size: cover;
+            position: relative;
+            overflow: hidden;
+        }
+        .card-bg-plan {
+            background: url('/images/card_plan.jpg') no-repeat center center;
+            background-size: cover;
+            position: relative;
+            overflow: hidden;
+        }
+        .card-bg-record {
+            background: url('/images/card_record.jpg') no-repeat center center;
+            background-size: cover;
+            position: relative;
+            overflow: hidden;
+        }
+        .card-bg-score {
+            background: url('/images/card_score.jpg') no-repeat center center;
+            background-size: cover;
+            position: relative;
+            overflow: hidden;
+        }
+        /* 保留原有卡片颜色遮罩，保证文字清晰 */
+        .card-bg-mask {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.7;
+        }
+        .card-bg-player .card-bg-mask {
+            background-color: #0d6efd; /* 原primary色 */
+        }
+        .card-bg-plan .card-bg-mask {
+            background-color: #198754; /* 原success色 */
+        }
+        .card-bg-record .card-bg-mask {
+            background-color: #ffc107; /* 原warning色 */
+        }
+        .card-bg-score .card-bg-mask {
+            background-color: #0dcaf0; /* 原info色 */
+        }
+        /* 卡片内容层级（在遮罩上层） */
+        .card-content {
+            position: relative;
+            z-index: 1;
+        }
+        /* 空状态样式优化（保持原有） */
+        .empty-state {
+            text-align: center;
+            padding: 2rem 0;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+
+    <!-- 项目专属背景横幅（原有不变） -->
+    <div class="position-relative mb-5" style="height: 250px; border-radius: 12px; overflow: hidden;">
+        <img src="{{ sport_images.background }}" class="w-100 h-100 object-cover" alt="{{ current_sport.name }}背景">
+        <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-60 d-flex flex-column align-items-center justify-content-center text-white">
+            <i class="bi {{ current_sport.icon }} display-1 mb-3"></i>
+            <h1 class="display-4 fw-bold">{{ current_sport.name }}管理系统</h1>
+            <p class="lead">欢迎回来，{{ current_user.username }}！当前管理项目：{{ current_sport.name }}</p>
+        </div>
+    </div>
+
+    <!-- 数据概览卡片（仅给4个卡片加背景图片，其他不变） -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <!-- 球员总数卡片 - 加背景图片类 -->
+            <div class="card h-100 card-bg-player text-white">
+                <div class="card-bg-mask"></div> <!-- 颜色遮罩 -->
+                <div class="card-body card-content"> <!-- 内容层级 -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title"><i class="bi bi-people"></i> 球员总数</h5>
+                        <span class="display-4 fw-bold">{{ total_players }}</span>
+                    </div>
+                    <a href="/players" class="btn btn-light btn-sm mt-3">
+                        管理球员 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <!-- 训练计划卡片 - 加背景图片类 -->
+            <div class="card h-100 card-bg-plan text-white">
+                <div class="card-bg-mask"></div> <!-- 颜色遮罩 -->
+                <div class="card-body card-content"> <!-- 内容层级 -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title"><i class="bi bi-calendar-check"></i> 训练计划</h5>
+                        <span class="display-4 fw-bold">{{ total_plans }}</span>
+                    </div>
+                    <a href="/plans" class="btn btn-light btn-sm mt-3">
+                        查看计划 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <!-- 训练记录卡片 - 加背景图片类 -->
+            <div class="card h-100 card-bg-record text-dark">
+                <div class="card-bg-mask"></div> <!-- 颜色遮罩 -->
+                <div class="card-body card-content"> <!-- 内容层级 -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title"><i class="bi bi-journal-text"></i> 训练记录</h5>
+                        <span class="display-4 fw-bold">{{ total_records }}</span>
+                    </div>
+                    <a href="/records" class="btn btn-dark btn-sm mt-3">
+                        查看记录 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <!-- 平均评分卡片 - 加背景图片类 -->
+            <div class="card h-100 card-bg-score text-white">
+                <div class="card-bg-mask"></div> <!-- 颜色遮罩 -->
+                <div class="card-body card-content"> <!-- 内容层级 -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title"><i class="bi bi-star"></i> 平均评分</h5>
+                        <span class="display-4 fw-bold">{{ avg_total_score }}</span>
+                    </div>
+                    <a href="/stats" class="btn btn-light btn-sm mt-3">
+                        数据统计 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 最近动态（完全保留原有代码，无任何修改） -->
+    <div class="row g-4">
+        <!-- 最近球员 -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-person-plus"></i> 最近添加的球员</h5>
+                </div>
+                <div class="card-body">
+                    {% if latest_players %}
+                        <div class="list-group">
+                            {% for player in latest_players %}
+                                <a href="/player/{{ player.id }}" class="list-group-item list-group-item-action d-flex align-items-center">
+                                    <img src="{{ player.avatar_url }}" alt="{{ player.name }}" class="rounded-circle me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                    <div>
+                                        <h6 class="mb-0">{{ player.name }} ({{ player.number }}号)</h6>
+                                        <small class="text-muted">{{ player.position }} | {{ player.join_date.strftime('%Y-%m-%d') }}</small>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="bi bi-person-x"></i>
+                            <p>暂无球员数据</p>
+                            <a href="/players" class="btn btn-outline-primary btn-sm">添加球员</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 最近计划 -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-calendar-plus"></i> 最近训练计划</h5>
+                </div>
+                <div class="card-body">
+                    {% if latest_plans %}
+                        <div class="list-group">
+                            {% for plan in latest_plans %}
+                                <a href="/plan/{{ plan.id }}" class="list-group-item list-group-item-action">
+                                    <h6 class="mb-1">{{ plan.title }}</h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar"></i> {{ plan.plan_date }} | 
+                                        <i class="bi bi-clock"></i> {{ plan.create_time.strftime('%Y-%m-%d') }}
+                                    </small>
+                                    <div class="mt-2">
+                                        <span class="badge bg-primary">{{ plan.training_records|length }}条记录</span>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="bi bi-calendar-x"></i>
+                            <p>暂无训练计划</p>
+                            <a href="/plans" class="btn btn-outline-primary btn-sm">添加计划</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 最近食物记录 -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-egg-fried"></i> 最近食物记录</h5>
+                </div>
+                <div class="card-body">
+                    {% if latest_food_records %}
+                        <div class="list-group">
+                            {% for food in latest_food_records %}
+                                <div class="list-group-item">
+                                    <h6 class="mb-1">{{ food.food_name }}</h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-fire"></i> {{ food.calories }} 千卡 | 
+                                        <i class="bi bi-weight"></i> {{ food.weight }} 克 |
+                                        <i class="bi bi-clock"></i> {{ food.create_time.strftime('%Y-%m-%d') }}
+                                    </small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="bi bi-egg-x"></i>
+                            <p>暂无食物记录</p>
+                            <a href="/food-calc" class="btn btn-outline-primary btn-sm">添加记录</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

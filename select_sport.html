@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}选择体育项目 - 体育管理系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-lg">
+            <div class="card-header bg-primary text-white text-center">
+                <h4><i class="bi bi-trophy"></i> 选择您要管理的体育项目</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    {% for sport in sports %}
+                    <div class="col-md-6">
+                        <a href="{{ url_for('set_current_sport', sport_id=sport.id) }}" class="text-decoration-none">
+                            <div class="card h-100 sport-card" data-sport="{{ sport.name }}">
+                                <div class="card-body text-center">
+                                    <i class="bi {{ sport.icon }} display-4 mb-3"></i>
+                                    <h5 class="card-title">{{ sport.name }}</h5>
+                                    <p class="text-muted">{{ sport.positions.split(',')[0] }}等{{ sport.positions.split(',')|length }}个位置</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.sport-card {
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.sport-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+}
+
+/* 各项目专属样式 */
+.sport-card[data-sport="篮球"] {
+    border-color: #ff7e00;
+    background: linear-gradient(135deg, #fff8f0 0%, #fff3e6 100%);
+}
+.sport-card[data-sport="篮球"] .bi {
+    color: #ff7e00;
+}
+
+.sport-card[data-sport="足球"] {
+    border-color: #28a745;
+    background: linear-gradient(135deg, #f0fff4 0%, #e6ffe6 100%);
+}
+.sport-card[data-sport="足球"] .bi {
+    color: #28a745;
+}
+
+.sport-card[data-sport="排球"] {
+    border-color: #007bff;
+    background: linear-gradient(135deg, #f0f8ff 0%, #e6f2ff 100%);
+}
+.sport-card[data-sport="排球"] .bi {
+    color: #007bff;
+}
+
+.sport-card[data-sport="乒乓球"] {
+    border-color: #dc3545;
+    background: linear-gradient(135deg, #fff0f0 0%, #ffe6e6 100%);
+}
+.sport-card[data-sport="乒乓球"] .bi {
+    color: #dc3545;
+}
+
+.sport-card[data-sport="羽毛球"] {
+    border-color: #6610f2;
+    background: linear-gradient(135deg, #f8f0ff 0%, #f2e6ff 100%);
+}
+.sport-card[data-sport="羽毛球"] .bi {
+    color: #6610f2;
+}
+
+.sport-card[data-sport="网球"] {
+    border-color: #fd7e14;
+    background: linear-gradient(135deg, #fff8f0 0%, #fff3e6 100%);
+}
+.sport-card[data-sport="网球"] .bi {
+    color: #fd7e14;
+}
+
+.sport-card[data-sport="高尔夫球"] {
+    border-color: #20c997;
+    background: linear-gradient(135deg, #f0fff8 0%, #e6fff2 100%);
+}
+.sport-card[data-sport="高尔夫球"] .bi {
+    color: #20c997;
+}
+
+.sport-card[data-sport="冰球"] {
+    border-color: #17a2b8;
+    background: linear-gradient(135deg, #f0ffff 0%, #e6f7ff 100%);
+}
+.sport-card[data-sport="冰球"] .bi {
+    color: #17a2b8;
+}
+</style>
+{% endblock %}
